@@ -19,8 +19,8 @@ public final class Main {
             ex.printStackTrace();
             SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(
                     null,
-                    "PARCHÍS no pudo iniciar la base de datos SQLite.\n"
-                            + ex.getMessage() + "\n\nRevisa que el archivo y la carpeta del programa tengan permiso de escritura.",
+                    "PARCHÍS no pudo iniciar la base de datos.\n"
+                            + ex.getMessage() + "\n\nRevisa la conexión configurada o los permisos de escritura.",
                     "Error al iniciar",
                     JOptionPane.ERROR_MESSAGE));
         }

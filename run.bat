@@ -32,8 +32,8 @@ for /f "tokens=2 delims==" %%V in ('java -XshowSettings:properties -version 2^>^
 set "JAVA_SPEC=!JAVA_SPEC: =!"
 if not defined JAVA_SPEC set "JAVA_SPEC=0"
 if !JAVA_SPEC! GEQ 24 (
-  java --enable-native-access=ALL-UNNAMED -cp "target\classes;lib\sqlite-jdbc-3.54.1.0.jar" mx.parchis.Main
+  java --enable-native-access=ALL-UNNAMED -cp "target\classes;lib\*" mx.parchis.Main
 ) else (
-  java -cp "target\classes;lib\sqlite-jdbc-3.54.1.0.jar" mx.parchis.Main
+  java -cp "target\classes;lib\*" mx.parchis.Main
 )
 if errorlevel 1 pause

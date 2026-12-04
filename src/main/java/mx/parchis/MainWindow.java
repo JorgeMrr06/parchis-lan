@@ -24,6 +24,7 @@ import java.awt.FlowLayout;
 import java.awt.Font;
 import java.awt.GridBagConstraints;
 import java.awt.GridBagLayout;
+import java.awt.GridLayout;
 import java.awt.Insets;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -100,7 +101,7 @@ final class MainWindow extends JFrame {
                 () -> { if (client != null) client.startGame(); },
                 this::leaveRoom);
         historyView = new HistoryView();
-        settingsView = new SettingsView(database.file().toString(), this::saveSettings);
+        settingsView = new SettingsView(database.location(), this::saveSettings);
 
         pageHost.setOpaque(false);
         pageHost.add(new ScreenShell("Crear tu perfil", "Elige el nombre y el color que te identificarán durante la partida.", profileView), PROFILE);
@@ -633,7 +634,7 @@ final class MainWindow extends JFrame {
             icon.setOpaque(true); icon.setBackground(new Color(230, 241, 255));
             icon.setPreferredSize(new Dimension(58, 40));
             note.add(icon, BorderLayout.WEST);
-            note.add(UITheme.label("Hasta 4 jugadores  ·  Sincronización en tiempo real  ·  Partidas guardadas en SQLite", 13, false, UITheme.TEXT),
+            note.add(UITheme.label("Hasta 4 jugadores  ·  Sincronización en tiempo real  ·  Perfil e historial guardados", 13, false, UITheme.TEXT),
                     BorderLayout.CENTER);
             add(note, BorderLayout.SOUTH);
             refresh();
@@ -987,13 +988,18 @@ final class MainWindow extends JFrame {
 
     private final class HistoryView extends JPanel {
         private final JPanel rows = new JPanel();
+        private final JLabel statistics = UITheme.label("Jugadas: 0  ·  Victorias: 0", 12, false, UITheme.MUTED);
 
         HistoryView() {
             setOpaque(false);
             setLayout(new BorderLayout());
             JPanel card = UITheme.card();
             card.setLayout(new BorderLayout(0, 14));
-            card.add(UITheme.label("Partidas recientes", 17, true, UITheme.TEXT), BorderLayout.NORTH);
+            JPanel heading = new JPanel(new GridLayout(0, 1, 0, 4));
+            heading.setOpaque(false);
+            heading.add(UITheme.label("Partidas recientes", 17, true, UITheme.TEXT));
+            heading.add(statistics);
+            card.add(heading, BorderLayout.NORTH);
             rows.setOpaque(false);
             rows.setLayout(new BoxLayout(rows, BoxLayout.Y_AXIS));
             JScrollPane scroll = new JScrollPane(rows);
@@ -1006,6 +1012,10 @@ final class MainWindow extends JFrame {
 
         void reload() {
             rows.removeAll();
+            if (profile != null) {
+                long[] totals = database.playerStatistics(profile.id);
+                statistics.setText("Partidas terminadas: " + totals[0] + "  ·  Victorias: " + totals[1]);
+            }
             List<String[]> games = database.recentGames(20);
             if (games.isEmpty()) {
                 rows.add(UITheme.label("Todavía no hay partidas guardadas.", 13, false, UITheme.MUTED));
@@ -1047,7 +1057,7 @@ final class MainWindow extends JFrame {
             form.setOpaque(false);
             UITheme.styleField(port);
             fieldRow(form, 0, "Puerto de sala", port);
-            fieldRow(form, 1, "Base de datos SQLite", databasePath);
+            fieldRow(form, 1, "Base de datos", databasePath);
             JLabel note = UITheme.label("<html>En la computadora anfitriona, permite PARCHÍS en el firewall para redes privadas.<br>"
                     + "Todos los equipos deben estar conectados al mismo router o red local.</html>", 12, false, UITheme.MUTED);
             fieldRow(form, 2, "Red local", note);
@@ -1070,7 +1080,7 @@ final class MainWindow extends JFrame {
 
         void refresh() {
             port.setText(Integer.toString(preferences.getInt("port", 5050)));
-            databasePath.setText(database.file().toString());
+            databasePath.setText(database.location());
         }
     }
 

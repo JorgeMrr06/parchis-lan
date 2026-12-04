@@ -1,11 +1,16 @@
 # PARCHÍS LAN
 
-Juego de mesa multijugador para Windows, desarrollado en Java Swing. Una computadora crea la sala y actúa como anfitriona; las demás se conectan por TCP a través de la red local. El servidor valida las jugadas y transmite el estado compartido. SQLite guarda los perfiles, las acciones y los resultados.
+Juego de mesa multijugador para Windows, desarrollado en Java Swing. Una computadora crea la sala y actúa como anfitriona; las demás se conectan por TCP a través de la red local. El servidor valida las jugadas y transmite el estado compartido. El proyecto admite SQLite para el modo local y MySQL para compartir perfiles, partidas, eventos y estadísticas.
 
 ## Documentación del proyecto
 
 - [Diagrama ACDU](docs/DIAGRAMACDU.pdf)
 - [Storyboard del equipo](docs/Storyboard-Equipo-JM.pdf)
+- [Reporte final del proyecto](docs/entrega-final/Reporte_Final_Parchis.pdf)
+- [Modelo 4+1 editable de StarUML](docs/entrega-final/Modelo_Parchis_Final.mdj)
+- [Paquete del ejecutable JAR](docs/entrega-final/JARs_Parchis.zip)
+- [Guía del JAR](docs/entrega-final/LEEME_EJECUTABLES.txt)
+- [Versión editable del reporte](docs/entrega-final/Reporte_Final_Parchis.md)
 
 ## Instalar y jugar
 
@@ -49,8 +54,27 @@ Si no se conecta, en la computadora anfitriona ejecuta `ipconfig` y usa la **Dir
 
 Las reglas de Parchís tienen variantes locales; aquí se usa una versión simplificada para este proyecto escolar.
 
-## Datos
+## Configurar MySQL
 
-El archivo SQLite se crea en `%LOCALAPPDATA%\Parchis\parchis.db` en Windows (o en `~/.parchis/parchis.db` en otros sistemas). Guarda perfiles registrados, salas iniciadas, jugadores, eventos de juego y resultados. Cada computadora guarda localmente los perfiles que registra; la computadora anfitriona guarda además el historial de la partida compartida.
+El juego usa SQLite local de forma predeterminada. Para guardar perfiles e historial en MySQL, crea la base y un usuario de aplicación en MySQL 8:
 
-El esquema SQL está en src/main/resources/schema.sql.
+```sql
+CREATE DATABASE parchis CHARACTER SET utf8mb4 COLLATE utf8mb4_0900_ai_ci;
+CREATE USER 'parchis_app'@'%' IDENTIFIED BY 'CAMBIA_ESTA_CLAVE';
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, INDEX, ALTER ON parchis.* TO 'parchis_app'@'%';
+```
+
+En cada computadora que use la base compartida, configura las variables de entorno antes de iniciar el juego. Usa la IP del servidor MySQL, no `127.0.0.1`, cuando el servidor esté en otra computadora:
+
+```powershell
+$env:PARCHIS_DB_URL = 'jdbc:mysql://127.0.0.1:3306/parchis?serverTimezone=UTC'
+$env:PARCHIS_DB_USER = 'parchis_app'
+$env:PARCHIS_DB_PASSWORD = 'CAMBIA_ESTA_CLAVE'
+java -jar target/parchis-lan-1.0.1.jar
+```
+
+La aplicación crea las tablas al iniciar. `profiles` conserva nombre, correo y color; `games` y `game_players` registran partidas, participantes, ganador y fichas terminadas; `game_events` guarda las acciones. La vista **Partidas recientes** consulta las partidas terminadas y las victorias del perfil. El esquema de referencia está en `src/main/resources/schema-mysql.sql`.
+
+Para volver al modo local, quita `PARCHIS_DB_URL`, `PARCHIS_DB_USER` y `PARCHIS_DB_PASSWORD` del entorno. SQLite guarda la base en `%LOCALAPPDATA%\Parchis\parchis.db` en Windows (o en `~/.parchis/parchis.db` en otros sistemas). Su esquema está en `src/main/resources/schema.sql`.
+
+Si MySQL está en otra computadora, habilita su acceso solo para la red privada del equipo y utiliza un usuario con permisos sobre la base `parchis`. No expongas el puerto de MySQL a Internet.

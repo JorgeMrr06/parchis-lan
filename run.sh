@@ -9,7 +9,7 @@ fi
 JAVA_SPEC=$(java -XshowSettings:properties -version 2>&1 | sed -n 's/^[[:space:]]*java.specification.version = //p' | head -n 1)
 case "$JAVA_SPEC" in ''|*[!0-9]*) JAVA_SPEC=0 ;; esac
 if [ "$JAVA_SPEC" -ge 24 ]; then
-  exec java --enable-native-access=ALL-UNNAMED -cp 'target/classes:lib/sqlite-jdbc-3.54.1.0.jar' mx.parchis.Main
+  exec java --enable-native-access=ALL-UNNAMED -cp 'target/classes:lib/*' mx.parchis.Main
 else
-  exec java -cp 'target/classes:lib/sqlite-jdbc-3.54.1.0.jar' mx.parchis.Main
+  exec java -cp 'target/classes:lib/*' mx.parchis.Main
 fi

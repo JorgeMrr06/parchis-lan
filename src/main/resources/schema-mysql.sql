@@ -1,0 +1,40 @@
+CREATE TABLE IF NOT EXISTS profiles (
+    id VARCHAR(64) PRIMARY KEY,
+    display_name VARCHAR(120) NOT NULL,
+    email VARCHAR(254) NOT NULL DEFAULT '',
+    preferred_color VARCHAR(20) NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    last_seen TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS games (
+    id VARCHAR(64) PRIMARY KEY,
+    room_code VARCHAR(16) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PLAYING',
+    winner_id VARCHAR(64),
+    winner_name VARCHAR(120),
+    started_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    finished_at TIMESTAMP NULL,
+    final_message TEXT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS game_players (
+    game_id VARCHAR(64) NOT NULL,
+    player_id VARCHAR(64) NOT NULL,
+    nickname VARCHAR(120) NOT NULL,
+    color VARCHAR(20) NOT NULL,
+    finished_pieces INTEGER NOT NULL DEFAULT 0,
+    PRIMARY KEY (game_id, player_id),
+    CONSTRAINT fk_game_players_game FOREIGN KEY (game_id) REFERENCES games(id) ON DELETE CASCADE,
+    CONSTRAINT fk_game_players_profile FOREIGN KEY (player_id) REFERENCES profiles(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS game_events (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    game_id VARCHAR(64) NOT NULL,
+    player_id VARCHAR(64),
+    event_type VARCHAR(32) NOT NULL,
+    detail TEXT NOT NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_game_events_game FOREIGN KEY (game_id) REFERENCES games(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

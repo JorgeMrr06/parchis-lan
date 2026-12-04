@@ -1,0 +1,40 @@
+PARCHÍS LAN 1.0.1 — Paquete de ejecución
+
+Contenido
+- parchis-lan-1.0.1.jar: ejecutable autónomo de la aplicación Swing.
+- schema-mysql.sql: esquema MySQL de referencia.
+- THIRD_PARTY_NOTICES.md: avisos de los controladores JDBC incluidos.
+
+Este proyecto entrega un solo JAR porque la interfaz, el cliente TCP, el rol
+de anfitrión y la persistencia forman una aplicación de escritorio integrada.
+
+Requisitos
+- Java 17 o posterior.
+- Para jugar en red: computadoras en la misma LAN, TCP 5050 permitido en el
+  firewall privado y una computadora anfitriona.
+
+Iniciar
+1. En Windows, abre una terminal en esta carpeta.
+2. Ejecuta: java -jar parchis-lan-1.0.1.jar
+3. La PC anfitriona crea una sala y comparte su IP, puerto y código.
+4. Los demás jugadores se unen a la sala desde sus computadoras.
+
+Base local
+SQLite se usa automáticamente cuando PARCHIS_DB_URL no está configurada.
+El archivo local se guarda en %LOCALAPPDATA%\Parchis\parchis.db.
+
+MySQL compartido (opcional)
+1. Crea una base MySQL 8 llamada parchis y un usuario de aplicación.
+2. Configura las variables en cada computadora que usará la base compartida:
+
+   $env:PARCHIS_DB_URL='jdbc:mysql://IP_SERVIDOR:3306/parchis?serverTimezone=UTC'
+   $env:PARCHIS_DB_USER='parchis_app'
+   $env:PARCHIS_DB_PASSWORD='CAMBIA_ESTA_CLAVE'
+
+3. Ejecuta java -jar parchis-lan-1.0.1.jar.
+4. La aplicación crea las tablas al iniciar. El esquema de referencia está en
+   schema-mysql.sql.
+
+Para regresar a SQLite, quita PARCHIS_DB_URL del entorno antes de ejecutar.
+No expongas el puerto de MySQL a Internet; usa una cuenta con permisos solo
+para la base parchis.
